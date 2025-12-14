@@ -1,0 +1,16 @@
+# Build folders
+bin/
+obj/
+
+# Visual Studio files
+.vs/
+*.user
+*.suo
+*.vscode/
+
+# Database files (local SQL Server)
+*.mdf
+*.ldf
+
+# Logs
+*.log

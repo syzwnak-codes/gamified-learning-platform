@@ -1,0 +1,446 @@
+﻿<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="StudentDashboard.Master.cs" Inherits="MathAppPrototype01.StudentDashboard" %>
+
+<!DOCTYPE html>
+<html>
+<head runat="server">
+    <title>Student Dashboard</title>
+    
+    <link rel="shortcut icon" href="/Graphics/Favicon/Favicon2.ico" />
+    <link rel="icon" href="/Graphics/Favicon/Favicon2.ico" type="image/x-icon" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <!-- SweetAlert2 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+
+    <!-- SweetAlert2 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <asp:ContentPlaceHolder ID="head" runat="server"></asp:ContentPlaceHolder>
+    <style>
+        body {
+            /*background-color: #f8f9fa;*/
+        }
+
+        .side-padding {
+            padding: 0 3rem;
+        }
+
+        .sidebar {
+            background-color: #fff;
+            padding: 2rem 1rem;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.05);
+            width: 225px; /* Fixed width */
+            flex-shrink: 0; /* Prevent shrinking */
+        }
+
+            .sidebar a {
+                color: #333;
+                text-decoration: none;
+                padding: 0.6rem 1rem;
+                border-radius: 0.5rem;
+                transition: background-color 0.2s;
+                margin-bottom: 0.3rem !important;
+            }
+
+                .sidebar a:hover {
+                    border: 1px solid #9fb3b5;
+                }
+
+            .sidebar .icons {
+                height: 32px;
+                width: 32px;
+                margin-right: 0.5rem;
+            }
+
+        .main-content {
+            flex-grow: 1; /* Take all remaining space */
+            overflow-y: auto;
+            padding: 2rem;
+            min-width: 0; /* Prevent flex overflow */
+        }
+
+        .right-sidebar {
+            background-color: #fff;
+            padding: 2rem 1rem;
+            box-shadow: -2px 0 10px rgba(0, 0, 0, 0.05);
+            width: 370px; /* Wider to fit cards */
+            flex-shrink: 0; /* Prevent shrinking */
+            overflow-y: auto;
+        }
+
+            .right-sidebar h6 {
+                gap: 10px;
+                display: flex;
+            }
+
+        .progress-bar {
+            font-size: 0.8rem;
+        }
+
+        .active-sidebar {
+            background-color: #c1d9dc !important;
+            border: 1px solid #9fb3b5;
+            color: black !important;
+        }
+
+            .active-sidebar span {
+                color: black !important;
+            }
+
+            .active-sidebar img {
+                /*filter: brightness(0) invert(1);*/ /* makes icon white */
+            }
+
+        .back-btn-lg {
+            display: flex !important;
+        }
+
+        .back-btn-sm {
+            display: none !important;
+        }
+
+        .streak-card {
+            border-radius: 1rem;
+            background-color: #fff8e1;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .streak-icon-container {
+            width: 100px;
+            height: 100px;
+            position: relative;
+        }
+
+        .streak-icon {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .streak-count {
+            position: absolute;
+            top: 70%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 2rem;
+            font-weight: bold;
+            color: white;
+            text-shadow: 0 1px 10px rgba(0,0,0,0.8);
+        }
+
+        .weekly-streak {
+            background: #fff3cd;
+            border-radius: 0.5rem;
+            padding: 10px;
+        }
+
+        .streak-day {
+            font-size: 0.9rem;
+        }
+
+        .streak-icon {
+            font-size: 1rem;
+        }
+
+        .daily-missions-card {
+            border-radius: 1rem;
+            /*background-color: #c1d9dc;*/
+            width: 100%;
+        }
+
+        .daily-mission-box {
+            background: #fff8e1;
+            border-radius: 0.75rem;
+            padding: 1rem;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+            transition: transform 0.2s ease;
+        }
+
+            .daily-mission-box:hover {
+                transform: scale(1.01);
+            }
+
+        .mission-complete {
+            background-color: #e6ffe6;
+            border: 1px solid #a6e6a6;
+        }
+
+        .mission-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .progress {
+            height: 12px;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            font-size: 0.75rem;
+            line-height: 12px;
+            border-radius: 6px;
+            transition: width 0.4s ease;
+        }
+
+        .brand {
+            color: black;
+            font-weight: bold;
+            font-size: x-large;
+        }
+
+        @media (max-width: 991.98px) {
+            .brand {
+                display: none;
+            }
+
+            .sidebar {
+                width: 60px;
+                padding: 1rem 0;
+            }
+
+                .sidebar a span {
+                    display: none;
+                }
+
+                .sidebar a {
+                    justify-content: center;
+                }
+
+                .sidebar .icons {
+                    margin-right: 0px;
+                }
+
+            .back-btn-lg {
+                display: none !important;
+            }
+
+            .back-btn-sm {
+                display: flex !important;
+            }
+
+            .right-sidebar {
+                display: none;
+            }
+
+            .main-content {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <form id="form1" runat="server">
+        <div class="d-flex vh-100" style="min-width: 100%;">
+            <!-- Left Sidebar -->
+            <div id="leftsidebar" class="sidebar d-flex flex-column card shadow-sm" runat="server">
+                <div class="d-flex align-content-center justify-content-center mb-4" style="gap: 10px">
+                    <img class="icons" src="Graphics/Favicon/Favicon2.ico" />
+                    <h5 class="brand m-0" style="text-align: center;">Sekolah</h5>
+                </div>
+
+                <a id="lnkProfile" runat="server" href="StudentProfile.aspx" class="d-flex btn align-items-center mb-3">
+                    <asp:Image ID="imgProfile" runat="server" CssClass="rounded-circle icons" />
+                    <span class="ms-2 d-none d-lg-inline">Profile</span>
+                </a>
+                <a id="lnkLearn" runat="server" href="Learn.aspx" class="d-flex btn align-items-center mb-3">
+                    <img class="icons" src="/Graphics/Icons/LearnIcon.png" />
+                    <span class="ms-2 d-none d-lg-inline">Learn</span>
+                </a>
+                <a id="lnkRevision" runat="server" href="Revision.aspx" class="d-flex btn align-items-center mb-3">
+                    <img class="icons" src="/Graphics/Icons/RevisionIcon.png" />
+                    <span class="ms-2 d-none d-lg-inline">Revision</span>
+                </a>
+                <a id="lnkLeague" runat="server" href="League.aspx" class="d-flex btn align-items-center mb-3">
+                    <img class="icons" src="/Graphics/Icons/LeagueIcon.png" />
+                    <span class="ms-2 d-none d-lg-inline">Leagues</span>
+                </a>
+                <a id="lnkAchievements" runat="server" href="Achievements.aspx" class="d-flex btn align-items-center mb-3">
+                    <img class="icons" src="/Graphics/Icons/AchievementsIcon.png" />
+                    <span class="ms-2 d-none d-lg-inline">Achievements</span>
+                </a>
+                <a id="lnkShop" runat="server" href="Shop.aspx" class="d-flex btn align-items-center mb-3">
+                    <img class="icons" src="/Graphics/Icons/ShopIcon.png" />
+                    <span class="ms-2 d-none d-lg-inline">Shop</span>
+                </a>
+                <a id="lnkInventory" runat="server" href="Inventory.aspx" class="d-flex btn align-items-center mb-3">
+                    <img class="icons" src="/Graphics/Icons/InventoryIcon.png" />
+                    <span class="ms-2 d-none d-lg-inline">Inventory</span>
+                </a>
+                <%--                <a id="lnkSettings" runat="server" class="d-flex btn align-items-center mb-3">
+                    <img class="icons" src="/Graphics/Icons/SettingsIcon.png" />
+                    <span class="ms-2 d-none d-lg-inline">Settings</span>
+                </a>--%>
+                <a href="Logout.aspx" class="d-flex btn align-items-center">
+                    <img class="icons" src="/Graphics/Icons/LogoutIcon.png" />
+                    <span class="ms-2 d-none d-lg-inline">Logout</span>
+                </a>
+            </div>
+
+            <!-- Main Content -->
+            <div id="maincontent" runat="server" class="main-content">
+                <asp:ContentPlaceHolder ID="ContentPlaceHolder1" runat="server" />
+            </div>
+
+            <!-- Right Sidebar -->
+            <div id="rightsidebar" class="right-sidebar card" runat="server">
+                <!-- Diamonds, Streaks, EXP -->
+                <div class="d-flex mb-2 justify-content-around">
+                    <h6>💎<asp:Label ID="lblDiamonds" runat="server" CssClass="text-primary fw-bold" /></h6>
+                    <h6>⭐<asp:Label ID="lblEXP" runat="server" CssClass="text-primary fw-bold" /></h6>
+                    <h6>🔥<asp:Label ID="lblStreaks" runat="server" CssClass="text-primary fw-bold" /></h6>
+                </div>
+                <asp:HiddenField ID="hiddenBoostEndTime" runat="server" />
+                <div id="boostTimerWrapper" runat="server" visible="false">
+                    <div id="boostTimer" class="text-danger text-center fw-bold mb-4">
+                        🚀 Boost ends in: <span id="boostCountdown">00:00:00</span>
+                    </div>
+                </div>
+
+
+                <!-- Streak Details -->
+                <div class="card shadow-sm mb-4 p-3 streak-card">
+                    <h5 class="mb-3">Streak Details</h5>
+                    <div>
+                        <!-- Current Streak Display -->
+                        <div class="position-relative streak-icon-container mx-auto mb-3">
+                            <img src="Graphics/Icons/StreaksIcon.png" class="streak-icon" />
+                            <span class="streak-count">
+                                <asp:Label ID="lblCurrentStreak" runat="server" />
+                            </span>
+                        </div>
+
+                        <!-- Longest Streak -->
+                        <p class="text-center mb-3">
+                            <strong>Longest Streak:</strong>
+                            <asp:Label ID="lblLongestStreak" runat="server" />
+                        </p>
+                    </div>
+
+
+
+                    <!-- Weekly Streak -->
+                    <div class="d-flex justify-content-between text-center weekly-streak">
+                        <asp:Repeater ID="rptWeeklyStreak" runat="server">
+                            <ItemTemplate>
+                                <div class="flex-fill p-1 streak-day">
+                                    <div class="day-label" sty><%# Eval("Day") %></div>
+                                    <div class="streak-icon">
+                                        <asp:Literal runat="server" Text='<%# (bool)Eval("Done") ? "🔥" : "❌" %>' />
+                                    </div>
+                                </div>
+                            </ItemTemplate>
+                        </asp:Repeater>
+                    </div>
+                </div>
+
+
+                <!-- Daily Missions -->
+                <div class="card p-3 shadow-sm daily-missions-card">
+                    <h5 class="mb-3">Daily Missions</h5>
+
+                    <asp:Repeater ID="rptDailyMissions" runat="server">
+                        <ItemTemplate>
+                            <div class='daily-mission-box mb-3 <%# (int)Eval("ProgressPercent") >= 100 ? "mission-complete" : "" %>'>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <strong class="mission-title"><%# Eval("Title") %></strong>
+                                        <small class="text-primary">💎 <%# Eval("RewardDiamonds") %> </small><br />
+                                        <small class="text-muted"><%# Eval("Description") %></small>
+                                    </div>
+                                    <%-- Optional icon or checkmark for completed --%>
+                                    <%# (int)Eval("ProgressPercent") >= 100 
+    ? "<img src='Graphics/Icons/CorrectFull.png' alt='Complete' style='height: 24px;' />" 
+    : "" %>
+                                </div>
+
+                                <div class="progress mt-2">
+                                    <div class="progress-bar progress-bar-striped <%# (int)Eval("ProgressPercent") >= 100 ? "bg-success" : "bg-warning" %>"
+                                        role="progressbar"
+                                        style='<%# "width:" + Eval("ProgressPercent") + "%;" %>'>
+                                        <%# Eval("ProgressPercent") %>%
+                                    </div>
+                                </div>
+                            </div>
+                        </ItemTemplate>
+                    </asp:Repeater>
+
+                    <div id="dailyResetTimer" class="text-muted text-center mb-4 small">⏰ Reset in 00:00:00</div>
+                </div>
+
+            </div>
+        </div>
+    </form>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        function updateResetTimer() {
+            const now = new Date();
+            const resetTime = new Date();
+            resetTime.setHours(24, 0, 0, 0); // Midnight
+
+            const timeDiff = resetTime - now;
+            const hours = Math.floor(timeDiff / 1000 / 60 / 60);
+            const minutes = Math.floor((timeDiff / 1000 / 60) % 60);
+            const seconds = Math.floor((timeDiff / 1000) % 60);
+
+            const formatted = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+            document.getElementById("dailyResetTimer").textContent = "Reset in " + formatted;
+        }
+
+        setInterval(updateResetTimer, 1000);
+        updateResetTimer();
+    </script>
+    <script type="text/javascript">
+        (function (d, t) {
+            var v = d.createElement(t), s = d.getElementsByTagName(t)[0];
+            v.onload = function () {
+                window.voiceflow.chat.load({
+                    verify: { projectID: '6877555dd99db6530a65f4bf' },
+                    url: 'https://general-runtime.voiceflow.com',
+                    versionID: 'production',
+                    voice: {
+                        url: "https://runtime-api.voiceflow.com"
+                    }
+                });
+            }
+            v.src = "https://cdn.voiceflow.com/widget-next/bundle.mjs"; v.type = "text/javascript"; s.parentNode.insertBefore(v, s);
+        })(document, 'script');
+    </script>
+    <script>
+        function startBoostCountdown(endTimeStr) {
+            const endTime = new Date(endTimeStr);
+
+            function updateBoostTimer() {
+                const now = new Date();
+                const diff = endTime - now;
+
+                if (diff <= 0) {
+                    document.getElementById("boostCountdown").textContent = "Expired";
+                    clearInterval(intervalId);
+                    return;
+                }
+
+                const hours = Math.floor(diff / 1000 / 60 / 60);
+                const minutes = Math.floor((diff / 1000 / 60) % 60);
+                const seconds = Math.floor((diff / 1000) % 60);
+
+                document.getElementById("boostCountdown").textContent =
+                    `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+            }
+
+            updateBoostTimer();
+            const intervalId = setInterval(updateBoostTimer, 1000);
+        }
+
+        window.onload = function () {
+            const endTime = document.getElementById("<%= hiddenBoostEndTime.ClientID %>").value;
+            if (endTime) {
+                startBoostCountdown(endTime);
+            }
+        };
+    </script>
+
+</body>
+</html>

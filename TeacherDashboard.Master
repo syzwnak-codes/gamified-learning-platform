@@ -1,0 +1,247 @@
+﻿<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="TeacherDashboard.master.cs" Inherits="MathAppPrototype01.TeacherDashboard" %>
+
+<!DOCTYPE html>
+
+<html>
+<head runat="server">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
+
+    <link rel="shortcut icon" href="/Graphics/Favicon/Favicon2.ico" />
+    <link rel="icon" href="/Graphics/Favicon/Favicon2.ico" type="image/x-icon" />
+    <title>Teacher Dashboard</title>
+    <style>
+        body {
+            background: antiquewhite;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        h4, h5 {
+            color: #333;
+        }
+
+        /* === Sidebar Redesign === */
+        .sidebar {
+            background-color: white;
+            border-right: 1px solid #e0e0e0;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.05);
+            border-radius: 0 20px 20px 0;
+            margin: 30px;
+            margin-left: 0;
+            padding: 30px
+        }
+
+            .sidebar .nav-button {
+                background-color: white;
+                transition: 0.2s ease-in-out;
+                font-weight: 500;
+                font-size: 0.95rem;
+                display: flex;
+                align-items: center;
+                border-radius: 12px;
+                padding: 0.6rem 1rem;
+                margin-bottom: 0.5rem;
+            }
+
+                .sidebar .nav-button:hover {
+                    background-color: #e7f3fa;
+                    color: #007bff;
+                }
+
+            .sidebar .active-sidebar {
+                background-color: #c1d9dc;
+                border-left: 5px solid #9fb3b5;
+                font-weight: bold;
+                padding: 0.6rem 0.4rem;
+            }
+
+        .topbar {
+            padding: 1rem;
+            /*background-color: #f8f9fa;*/
+            /*border-bottom: 1px solid #ddd;*/
+            position: relative;
+            /*z-index: 100;*/
+        }
+
+        /* === Profile Selector === */
+        .profiles-scroll {
+            gap: 12px;
+            padding-top: 16px;
+            display: flex;
+            align-items: center;
+        }
+
+        .add-profile-button {
+            background-color: #c1d9dc;
+            border-radius: 12px;
+            padding: 10px 8px;
+            transition: all 0.2s ease-in-out;
+            border: 1px solid transparent;
+            width: 60px;
+            height: 60px;
+            font-weight: bold;
+        }
+
+        .profile-button {
+            background-color: #ffffff;
+            border-radius: 12px;
+            padding: 10px 8px;
+            transition: all 0.2s ease-in-out;
+            border: 1px solid transparent;
+        }
+
+            .profile-button:hover {
+                background-color: #e0f2ff;
+            }
+
+
+
+            .profile-button.selected-profile {
+                border: 2px solid #ffc107;
+                background-color: #fff8e1;
+            }
+
+        .profile-img {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 50%;
+            transition: border 0.2s ease;
+        }
+
+        .profile-button span {
+            font-size: 0.75rem;
+            margin-top: 0.25rem;
+            color: #333;
+        }
+
+        /* === Card Elements (XP, Diamonds, Streaks) === */
+        .card {
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            background-color: white;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        /* === Buttons === */
+        .custom-button {
+            background-color: #c1d9dc;
+            color: white;
+            border-radius: 8px;
+            padding: 0.5rem 1rem;
+            transition: background-color 0.2s;
+        }
+
+            .custom-button:hover {
+                background-color: #0056b3;
+            }
+
+        .logout-btn {
+            background-color: #ffd6d6 !important;
+            color: #333 !important;
+            border-radius: 10px;
+        }
+
+        .modal-backdrop-custom {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1050;
+            width: 100vw;
+            height: 100vh;
+            background-color: rgba(0, 0, 0, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-dialog-custom {
+            max-width: 450px;
+            width: 90%;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        .modal-card {
+            background-color: #fff;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+        }
+
+        .close-icon {
+            font-size: 24px;
+            cursor: pointer;
+            color: #666;
+            transition: 0.2s;
+        }
+
+            .close-icon:hover {
+                color: #000;
+            }
+
+        .profile-pic-option {
+            transition: border 0.2s ease;
+            cursor: pointer;
+        }
+
+            .profile-pic-option:hover {
+                border-color: #007bff !important;
+                opacity: 0.9;
+            }
+
+            .profile-pic-option.selected {
+                border-color: #4CAF50 !important;
+                box-shadow: 0 0 10px rgba(76, 175, 80, 0.6);
+            }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+    </style>
+    <asp:ContentPlaceHolder ID="head" runat="server">
+    </asp:ContentPlaceHolder>
+</head>
+<body>
+    <form id="form1" runat="server">
+        <div class="d-flex flex-row pe-4 ps-4 vh-100 overflow-hidden">
+            <div class="sidebar align-content-center">
+                <!-- Sidebar Navigation -->
+                <a id="lnkTopicsBuilder" runat="server" href="TopicBuilder.aspx" class="d-flex nav-button btn align-items-center mb-3">
+                    <asp:Image ID="Image3" runat="server" CssClass="rounded-circle icons" />
+                    <span class="ms-2 d-lg-inline">Topics</span>
+                </a>
+                <a id="lnkManageQuiz" runat="server" href="ManageQuizzes.aspx" class="d-flex nav-button btn align-items-center mb-3">
+                    <asp:Image ID="imgProfile" runat="server" CssClass="rounded-circle icons" />
+                    <span class="ms-2 d-lg-inline">Quizzes</span>
+                </a>
+                <a id="lnkManageFlashcards" runat="server" href="ManageFlashcards.aspx" class="d-flex nav-button btn align-items-center mb-3">
+                    <asp:Image ID="Image1" runat="server" CssClass="rounded-circle icons" />
+                    <span class="ms-2 d-lg-inline">Flashcards</span>
+                </a>
+                <a id="lnkLogout" runat="server" href="Logout.aspx" class="d-flex logout-btn btn align-items-center mb-3">
+                    <asp:Image ID="Image5" runat="server" CssClass="rounded-circle icons" />
+                    <span class="ms-2 d-lg-inline">Logout</span>
+                </a>
+            </div>
+
+            <div class="d-flex flex-column w-100">
+                <!-- Main Page Content -->
+                <div class="main-content overflow-auto pe-4 ps-4">
+                    <asp:ContentPlaceHolder ID="ContentPlaceHolder1" runat="server" />
+                </div>
+            </div>
+
+        </div>
+    </form>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+</body>
+</html>
